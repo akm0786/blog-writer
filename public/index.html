@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WSP ChatBot</title>
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.3.1/css/bootstrap.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        #response {
+            margin-top: 20px;
+            padding: 10px;
+            min-height: 50px;
+        }
+
+        #response h3 {
+            color: #333;
+            font-size: 1.2em;
+        }
+
+        #response strong {
+            color: #d9534f;
+        }
+
+        #response ul {
+            padding-left: 20px;
+        }
+
+        #response li {
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+	<div class="container">
+		<h2>Free ChatBot</h2>
+		<div class="form-group">
+		  <input type="text" class="form-control" id="userInput" placeholder="Enter your question" />
+		</div>
+		<div class="mb-3">
+		  <button class="btn btn-success" onclick="sendMessage()">Ask Single Question</button>
+		  <button class="btn btn-primary" onclick="processAllQuestions()">Process All Excel Questions</button>
+		</div>
+		<div id="response"></div>
+		<div id="processStatus" class="mt-3"></div>
+	  </div>
+	  
+	  <script>
+		async function processAllQuestions() {
+		  const statusDiv = document.getElementById('processStatus');
+		  statusDiv.innerHTML = '<div class="spinner-border text-primary" role="status"></div> Processing all questions...';
+		  
+		  try {
+			const response = await fetch('/process-questions', {
+			  method: 'POST',
+			  headers: {
+				'Content-Type': 'application/json',
+			  },
+			});
+	  
+			const result = await response.json();
+			statusDiv.innerHTML = result.success 
+			  ? `<div class="alert alert-success">${result.message}</div>` 
+			  : `<div class="alert alert-danger">Error: ${result.error}</div>`;
+			  
+		  } catch (error) {
+			statusDiv.innerHTML = `<div class="alert alert-danger">Error: ${error.message}</div>`;
+		  }
+		}
+
+        async function sendMessage() {
+            const input = document.getElementById('userInput').value;
+            const responseDiv = document.getElementById('response');
+
+            if (!input) {
+                responseDiv.innerHTML = 'Please enter a message.';
+                return;
+            }
+
+            responseDiv.innerHTML = 'Loading...';
+
+            try {
+                // First try your Node.js server endpoint
+                const serverResponse = await fetch('/ask', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ question: input })
+                });
+
+                if (serverResponse.ok) {
+                    const data = await serverResponse.json();
+                    responseDiv.innerHTML = marked.parse(data.response);
+                } else {
+                    // Fallback to direct API call if server fails
+                    const apiResponse = await fetch(
+                        'https://openrouter.ai/api/v1/chat/completions',
+                        {
+                            method: 'POST',
+                            headers: {
+                                Authorization: 'hiddenkey',
+                                'HTTP-Referer': 'https://www.sitename.com',
+                                'X-Title': 'SiteName',
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({
+                                "model": "deepseek/deepseek-r1-zero:free",
+                                messages: [{ role: 'user', content: input }],
+                            }),
+                        }
+                    );
+                    const apiData = await apiResponse.json();
+                    const markdownText = apiData.choices?.[0]?.message?.content || 'No response received.';
+                    responseDiv.innerHTML = marked.parse(markdownText);
+                }
+            } catch (error) {
+                responseDiv.innerHTML = 'Error: ' + error.message;
+            }
+        }
+    </script>
+</body>
+</html>
