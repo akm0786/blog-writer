@@ -1,5 +1,5 @@
 # DeepSeek Blog
-A AI tool to generate blog using excel [rpmt and save it to the excel sheet directly, so you don't need to copy and paste
+A AI tool to generate blog using excel prompt and save it to the excel sheet directly, so you don't need to copy and paste
 
 ## Features
 - Article posting

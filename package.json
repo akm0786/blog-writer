@@ -1,7 +1,7 @@
 {
-  "name": "dsr1or",
+  "name": "Deepseek-Blog",
   "version": "1.0.0",
-  "description": "https://youtu.be/ECxtBChPbk0",
+  "description": "welcome to deepseek blog",
   "main": "server.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
