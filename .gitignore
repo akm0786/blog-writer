@@ -1,8 +1,4 @@
-# Environment variables
+# .gitignore
 .env
-
-# Dependencies
 node_modules/
-
-# Sensitive keys
 deepseek r1 key.txt
